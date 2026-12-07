@@ -13,13 +13,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Telefondan yükleme için: depo kökündeki .zip dosyası(ları) projeyi içerir, burada açılır.
       - name: Zip varsa ac
         run: |
           for z in *.zip; do
             [ -f "$z" ] && unzip -q -o "$z"
           done
-          ls
+          echo "--- Dosyalar Kontrol Ediliyor ---"
+          ls -la
 
       - uses: actions/setup-java@v4
         with:
@@ -30,8 +30,16 @@ jobs:
         with:
           gradle-version: 8.14.3
 
-      - name: Derle
-        run: gradle build --no-daemon
+      - name: Gradle ile Derle
+        run: |
+          if [ -f "gradlew" ]; then
+            echo "gradlew bulundu, onunla derleniyor..."
+            chmod +x gradlew
+            ./gradlew build --no-daemon
+          else
+            echo "gradlew bulunamadı, sistem gradle'ı ile derleniyor..."
+            gradle build --no-daemon
+          fi
 
       - uses: actions/upload-artifact@v4
         with:
